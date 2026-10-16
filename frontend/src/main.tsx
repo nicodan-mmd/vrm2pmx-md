@@ -1,3 +1,4 @@
+import Clarity from "@microsoft/clarity";
 import * as Sentry from "@sentry/react";
 import React from "react";
 import { createRoot } from "react-dom/client";
@@ -5,7 +6,7 @@ import { registerSW } from "virtual:pwa-register";
 import ReactPWAInstallProvider from "react-pwa-install";
 import App from "./App";
 import "./app.css";
-import { SENTRY_RELEASE } from "./constants/appInfo";
+import { CLARITY_PROJECT_ID, SENTRY_RELEASE } from "./constants/appInfo";
 
 const PWAInstallProvider = ReactPWAInstallProvider as React.ComponentType<{
   children?: React.ReactNode;
@@ -18,6 +19,10 @@ Sentry.init({
   release: SENTRY_RELEASE,
   sendDefaultPii: false,
 });
+
+if ((import.meta.env.PROD || import.meta.env.VITE_ENABLE_CLARITY === "true") && CLARITY_PROJECT_ID) {
+  Clarity.init(CLARITY_PROJECT_ID);
+}
 
 if (import.meta.env.DEV) {
   // Prevent stale PWA cache from serving old preview logic while debugging.
